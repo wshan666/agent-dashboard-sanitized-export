@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 大屏 — 抖音素材</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  @keyframes bgPulse {
+    0%, 100% { background: #0a0a1a; }
+    50% { background: #0d0d24; }
+  }
+
+  body {
+    font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    background: #0a0a1a;
+    color: #fff;
+    overflow: hidden;
+    width: 1080px;
+    height: 1920px;
+    animation: bgPulse 4s ease-in-out infinite;
+  }
+
+  /* 顶部标题栏 */
+  .header {
+    padding: 40px 60px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(0, 255, 255, 0.15);
+  }
+  .header h1 {
+    font-size: 52px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #00ffff, #7b61ff, #ff61d2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 6px;
+  }
+  .header .status-dot {
+    width: 20px; height: 20px;
+    background: #00ff88;
+    border-radius: 50%;
+    box-shadow: 0 0 20px #00ff88;
+    animation: dotPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes dotPulse {
+    0%, 100% { box-shadow: 0 0 20px #00ff88; }
+    50% { box-shadow: 0 0 40px #00ff88, 0 0 80px #00ff8844; }
+  }
+
+  /* 状态栏 */
+  .stats-bar {
+    display: flex;
+    gap: 30px;
+    padding: 20px 60px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .stat .label { color: #888; font-size: 22px; }
+  .stat .value { font-size: 36px; font-weight: 700; color: #00ffff; }
+
+  /* Agent 卡片网格 */
+  .agent-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding: 40px 60px;
+  }
+
+  .agent-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 32px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .agent-card.online::before { opacity: 1; }
+  .agent-card.idle::before { opacity: 0.3; }
+
+  .agent-card.thinking {
+    border-color: var(--accent);
+    box-shadow: 0 0 30px var(--accent-glow);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card-icon {
+    font-size: 48px;
+    width: 72px; height: 72px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.04);
+    border-radius: 18px;
+  }
+  .card-name {
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .card-type {
+    font-size: 18px;
+    color: #888;
+    margin-top: 2px;
+  }
+
+  .card-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+  }
+  .card-status .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .card-status .dot.online { background: #00ff88; box-shadow: 0 0 10px #00ff88; }
+  .card-status .dot.thinking { background: #ffaa00; box-shadow: 0 0 10px #ffaa00; animation: thinkBlink 0.5s ease-in-out infinite; }
+  .card-status .dot.idle { background: #ff4444; }
+
+  @keyframes thinkBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .card-model {
+    font-size: 18px;
+    color: #666;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* 底部实时日志 */
+  .live-log {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.5);
+    border-top: 1px solid rgba(0,255,255,0.15);
+    padding: 30px 60px;
+    height: 180px;
+    overflow: hidden;
+  }
+  .log-line {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 22px;
+    padding: 8px 0;
+    color: #aaa;
+    white-space: nowrap;
+    animation: slideUp 0.3s ease-out;
+  }
+  .log-line .ts { color: #666; margin-right: 16px; }
+  .log-line .agent { color: #00ffff; margin-right: 12px; }
+  .log-line .msg { color: #ccc; }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* 粒子背景 */
+  .particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: #00ffff;
+    border-radius: 50%;
+    animation: float 6s linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-1920px) translateX(100px); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="header">
+  <h1>AI AGENT TEAM</h1>
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span style="font-size:24px;color:#888;">SYSTEM ONLINE</span>
+    <div class="status-dot"></div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><span class="label">在线 Agent</span><span class="value" id="onlineCount">15</span></div>
+  <div class="stat"><span class="label">今日对话</span><span class="value" id="chatCount">0</span></div>
+  <div class="stat"><span class="label">复盘教训</span><span class="value">237</span></div>
+  <div class="stat"><span class="label">运行时间</span><span class="value" id="uptime">0d</span></div>
+</div>
+
+<div class="agent-grid" id="agentGrid"></div>
+
+<div class="live-log" id="liveLog">
+  <div class="log-line"><span class="ts">12:07:33</span><span class="agent">[系统]</span><span class="msg">🤖 15 个 AI Agent 已就绪，等待指令...</span></div>
+</div>
+
+<script>
+  const agents = [
+    { id: 'claude-code', name: 'Claude Code', icon: '🧠', type: 'CLI', model: 'deepseek-v4-pro', host: '本机', accent: '#ff61a6', glow: 'rgba(255,97,166,0.2)' },
+    { id: 'codex-cli', name: 'Codex CLI', icon: '🤖', type: 'CLI', model: 'deepseek-v4-pro', host: '本机', accent: '#00d4aa', glow: 'rgba(0,212,170,0.2)' },
+    { id: 'lobster', name: '龙虾小弟', icon: '🦞', type: 'CLI', model: 'OpenClaw', host: '本机', accent: '#ff6b35', glow: 'rgba(255,107,53,0.2)' },
+    { id: 'xiaoliu', name: '小六', icon: '🦞', type: 'Docker', model: 'OpenClaw', host: 'syno-5922', accent: '#00bfff', glow: 'rgba(0,191,255,0.2)' },
+    { id: 'doma', name: 'Doma', icon: '🔮', type: 'Docker', model: 'Hermes', host: 'syno-5922', accent: '#7b61ff', glow: 'rgba(123,97,255,0.2)' },
+    { id: 'vbbot', name: 'VBBOT', icon: '🦞', type: 'CLI', model: 'OpenClaw', host: 'syno-40522', accent: '#ffd700', glow: 'rgba(255,215,0,0.2)' },
+    { id: 'xiaoma', name: '小马', icon: '🔮', type: 'CLI', model: 'Hermes', host: 'syno-40522', accent: '#ff4757', glow: 'rgba(255,71,87,0.2)' },
+    { id: 'claude-40522', name: 'OpenClaw 40522', icon: '🦞', type: 'CLI', model: 'OpenClaw', host: 'syno-40522', accent: '#2ed573', glow: 'rgba(46,213,115,0.2)' },
+    { id: 'claude-20012', name: 'Claude 20012', icon: '🧠', type: 'CLI', model: 'cc-haha', host: 'syno-20012', accent: '#ff61a6', glow: 'rgba(255,97,166,0.2)' },
+    { id: 'claude-20022', name: 'Codex 20022', icon: '💻', type: 'CLI', model: 'deepseek-v4-pro', host: 'syno-20022', accent: '#00d4aa', glow: 'rgba(0,212,170,0.2)' },
+    { id: 'deepseek-20022', name: 'DeepSeek 20022', icon: '🤖', type: 'CLI', model: 'deepseek-v4-pro', host: 'syno-20022', accent: '#5352ed', glow: 'rgba(83,82,237,0.2)' },
+    { id: 'claude-20032', name: 'Claude 20032', icon: '🧠', type: 'CLI', model: 'Claude', host: 'syno-20032', accent: '#ff61a6', glow: 'rgba(255,97,166,0.2)' },
+    { id: 'codex-20032', name: 'Codex 20032', icon: '🤖', type: 'CLI', model: 'Codex', host: 'syno-20032', accent: '#00d4aa', glow: 'rgba(0,212,170,0.2)' },
+    { id: 'openclaw-20032', name: 'OpenClaw 20032', icon: '🦞', type: 'CLI', model: 'OpenClaw', host: 'syno-20032', accent: '#2ed573', glow: 'rgba(46,213,115,0.2)' },
+    { id: 'syno-20042', name: '20042 备用', icon: '🔄', type: '-', model: '-', host: 'syno-20042', accent: '#888', glow: 'rgba(136,136,136,0.1)' },
+  ];
+
+  const statuses = ['online', 'online', 'online', 'thinking', 'online', 'online', 'thinking', 'online', 'idle', 'online', 'online', 'online', 'online', 'idle', 'idle'];
+
+  function renderAgents() {
+    const grid = document.getElementById('agentGrid');
+    grid.innerHTML = agents.map((a, i) => {
+      const s = statuses[i];
+      const stext = s === 'online' ? '在线' : s === 'thinking' ? '思考中' : '空闲';
+      const sclass = s === 'online' ? 'online' : s === 'thinking' ? 'thinking' : 'idle';
+      return `
+        <div class="agent-card ${sclass}" style="--accent:${a.accent};--accent-glow:${a.glow}">
+          <div class="card-header">
+            <div class="card-icon">${a.icon}</div>
+            <div>
+              <div class="card-name">${a.name}</div>
+              <div class="card-type">${a.type} · ${a.host}</div>
+            </div>
+          </div>
+          <div class="card-status">
+            <div class="dot ${s === 'online' ? 'online' : s === 'thinking' ? 'thinking' : 'idle'}"></div>
+            ${stext}
+          </div>
+          <div class="card-model">${a.model}</div>
+        </div>`;
+    }).join('');
+  }
+
+  function addLog(agent, msg) {
+    const log = document.getElementById('liveLog');
+    const now = new Date();
+    const ts = now.toTimeString().slice(0,8);
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.innerHTML = `<span class="ts">${ts}</span><span class="agent">[${agent}]</span><span class="msg">${msg}</span>`;
+    log.appendChild(div);
+    if (log.children.length > 8) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // Animate agent cards one by one (startup sequence)
+  function startupSequence() {
+    const cards = document.querySelectorAll('.agent-card');
+    cards.forEach((card, i) => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(30px)';
+      setTimeout(() => {
+        card.style.transition = 'all 0.4s ease-out';
+        card.style.opacity = '1';
+        card.style.transform = 'translateY(0)';
+      }, i * 150);
+    });
+  }
+
+  // Simulate live activity
+  const activities = [
+    ['小六', '收到飞书消息，正在分析...'],
+    ['Doma', '参与圆桌会议第 2 轮发言'],
+    ['VBBOT', '完成代码审查，提交 3 条建议'],
+    ['龙虾小弟', '执行五子棋对局结果截图'],
+    ['小马', '复盘教训写入：圆桌发言规则'],
+    ['Codex 20022', 'DeepSeek API 请求完成 (12,446 tokens)'],
+    ['Claude Code', '本机代码重构任务进行中'],
+    ['系统', '🔄 Agent 状态缓存已刷新 (0.3s)'],
+  ];
+
+  // Create particles
+  function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.top = Math.random() * 100 + '%';
+      p.style.animationDelay = Math.random() * 6 + 's';
+      p.style.animationDuration = (4 + Math.random() * 6) + 's';
+      container.appendChild(p);
+    }
+  }
+
+  // Counter animation
+  function animateCounters() {
+    let chatCount = 0;
+    setInterval(() => {
+      chatCount += Math.floor(Math.random() * 3);
+      document.getElementById('chatCount').textContent = chatCount;
+    }, 3000);
+  }
+
+  // Uptime counter
+  function updateUptime() {
+    const start = Date.now();
+    setInterval(() => {
+      const days = Math.floor((Date.now() - start) / 86400000);
+      document.getElementById('uptime').textContent = days + 'd';
+    }, 60000);
+  }
+
+  // Init
+  renderAgents();
+  createParticles();
+  animateCounters();
+  updateUptime();
+
+  setTimeout(startupSequence, 500);
+
+  // Simulate log activity
+  let actIdx = 0;
+  setInterval(() => {
+    const act = activities[actIdx % activities.length];
+    addLog(act[0], act[1]);
+    actIdx++;
+
+    // Flash a random agent card
+    const cards = document.querySelectorAll('.agent-card');
+    const randomCard = cards[Math.floor(Math.random() * cards.length)];
+    randomCard.classList.add('thinking');
+    setTimeout(() => randomCard.classList.remove('thinking'), 1500);
+  }, 2000);
+
+  // Update online count
+  setInterval(() => {
+    const online = document.querySelectorAll('.agent-card.online').length;
+    document.getElementById('onlineCount').textContent = online;
+  }, 5000);
+</script>
+</body>
+</html>

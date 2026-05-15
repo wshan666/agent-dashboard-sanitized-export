@@ -1,0 +1,43 @@
+{
+  "server": {
+    "port": 3456
+  },
+  "notifications": {
+    "feishuWebhook": "",
+    "feishuKeyword": ""
+  },
+  "hosts": {
+    "local-demo": {
+      "name": "Local Demo Host",
+      "type": "ssh-cli",
+      "host": "127.0.0.1",
+      "port": 22,
+      "user": "your-user",
+      "enabled": false,
+      "maxConnections": 1,
+      "agentConcurrency": 1,
+      "statusConcurrency": 1
+    }
+  },
+  "agents": {
+    "local": [
+      {
+        "id": "codex-cli",
+        "name": "Codex CLI",
+        "icon": "AI",
+        "type": "cli",
+        "executable": "codex",
+        "description": "Example local Codex CLI agent",
+        "chatCmd": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\run-codex.ps1 \"{prompt_b64}\"",
+        "chatTimeout": 300000,
+        "actions": [
+          {
+            "label": "Check Version",
+            "cmd": "codex --version"
+          }
+        ]
+      }
+    ],
+    "local-demo": []
+  }
+}

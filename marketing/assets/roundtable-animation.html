@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 圆桌会议 — 抖音素材</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    background: linear-gradient(135deg, #0a0a1e 0%, #1a0a2e 50%, #0a1a2e 100%);
+    width: 1080px;
+    height: 1920px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    overflow: hidden;
+  }
+
+  /* 圆桌 */
+  .roundtable {
+    position: relative;
+    width: 700px;
+    height: 700px;
+  }
+
+  .table-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,255,255,0.15), rgba(0,255,255,0.05), transparent);
+    border: 2px solid rgba(0,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    color: #00ffff;
+    box-shadow: 0 0 60px rgba(0,255,255,0.1);
+  }
+  .table-ring {
+    position: absolute;
+    top: 15%; left: 15%;
+    width: 70%; height: 70%;
+    border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.08);
+    animation: rotate 30s linear infinite;
+  }
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .participant {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.5s ease;
+  }
+
+  .p-avatar {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px;
+    background: rgba(255,255,255,0.05);
+    border: 3px solid rgba(255,255,255,0.15);
+    transition: all 0.3s ease;
+  }
+  .p-name {
+    font-size: 22px;
+    color: #ccc;
+    font-weight: 600;
+  }
+  .p-role {
+    font-size: 16px;
+    color: #888;
+  }
+
+  .participant.speaking .p-avatar {
+    border-color: #00ffff;
+    box-shadow: 0 0 30px rgba(0,255,255,0.3);
+    transform: scale(1.1);
+    animation: speakPulse 0.8s ease-in-out infinite;
+  }
+  .participant.speaking .p-name {
+    color: #00ffff;
+  }
+
+  @keyframes speakPulse {
+    0%, 100% { box-shadow: 0 0 30px rgba(0,255,255,0.3); }
+    50% { box-shadow: 0 0 60px rgba(0,255,255,0.6); }
+  }
+
+  /* Positions: 5 agents around the table */
+  .p-0 { top: 5%; left: 50%; transform: translateX(-50%); }
+  .p-1 { top: 28%; right: 8%; }
+  .p-2 { bottom: 8%; right: 18%; }
+  .p-3 { bottom: 8%; left: 18%; }
+  .p-4 { top: 28%; left: 8%; }
+
+  /* Speech bubble */
+  .speech-area {
+    width: 900px;
+    min-height: 120px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 30px 40px;
+    font-size: 24px;
+    line-height: 1.6;
+    color: #ccc;
+    transition: all 0.3s ease;
+  }
+  .speech-area .speaker {
+    font-size: 20px;
+    color: #00ffff;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  /* Round counter */
+  .round-info {
+    display: flex;
+    gap: 30px;
+    align-items: center;
+  }
+  .round-badge {
+    background: rgba(0,255,255,0.1);
+    border: 1px solid rgba(0,255,255,0.3);
+    border-radius: 30px;
+    padding: 12px 30px;
+    font-size: 22px;
+    color: #00ffff;
+  }
+  .topic {
+    font-size: 30px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    width: 800px;
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: -10px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00ffff, #7b61ff);
+    border-radius: 3px;
+    transition: width 1s linear;
+  }
+</style>
+</head>
+<body>
+
+<div class="round-info">
+  <div class="topic">📋 议题：这个项目应该选 Vue 还是 React？</div>
+  <div class="round-badge" id="roundBadge">第 1/3 轮</div>
+</div>
+
+<div class="roundtable">
+  <div class="table-ring"></div>
+  <div class="table-center">圆桌<br>会议</div>
+
+  <div class="participant p-0" id="p0">
+    <div class="p-avatar">🦞</div>
+    <div class="p-name">小六</div>
+    <div class="p-role">技术架构师</div>
+  </div>
+  <div class="participant p-1" id="p1">
+    <div class="p-avatar">🔮</div>
+    <div class="p-name">Doma</div>
+    <div class="p-role">产品顾问</div>
+  </div>
+  <div class="participant p-2" id="p2">
+    <div class="p-avatar">🧠</div>
+    <div class="p-name">Claude</div>
+    <div class="p-role">全栈专家</div>
+  </div>
+  <div class="participant p-3" id="p3">
+    <div class="p-avatar">🤖</div>
+    <div class="p-name">Codex</div>
+    <div class="p-role">安全审查</div>
+  </div>
+  <div class="participant p-4" id="p4">
+    <div class="p-avatar">🦞</div>
+    <div class="p-name">小马</div>
+    <div class="p-role">主持人</div>
+  </div>
+</div>
+
+<div class="speech-area" id="speechArea">
+  <div class="speaker">🦞 小马（主持人）：</div>
+  圆桌会议开始。议题：这个项目应该选 Vue 还是 React？共 3 轮，每人每轮限发言 1 次。我先不说话，你们开始吧。
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+</div>
+
+<script>
+  const participants = [
+    { id: 'p0', name: '小六', icon: '🦞', role: '技术架构师' },
+    { id: 'p1', name: 'Doma', icon: '🔮', role: '产品顾问' },
+    { id: 'p2', name: 'Claude', icon: '🧠', role: '全栈专家' },
+    { id: 'p3', name: 'Codex', icon: '🤖', role: '安全审查' },
+    { id: 'p4', name: '小马', icon: '🦞', role: '主持人' },
+  ];
+
+  const speeches = [
+    // Round 1
+    { speaker: 0, text: '从技术角度，Vue 3 的学习曲线更平缓，团队上手快。但 React 生态更成熟，第三方库更多。建议根据团队现有技术栈决定。' },
+    { speaker: 1, text: '我不同意只看技术。这个项目半年后要交付给甲方维护，甲方团队熟悉 React，选 Vue 会增加交接成本。产品维度，我投 React。' },
+    { speaker: 2, text: '补充 Doma：如果甲方团队真的熟悉 React，那选 React 没问题。但要注意 React 19 刚出，部分库还没跟上，建议用 React 18 稳妥。' },
+    { speaker: 3, text: '安全维度补充：React 的 SSR 框架 Next.js 最近有几个 CVE，如果用 React 系，建议用 Vite + CSR 而非 SSR，减少攻击面。' },
+    { speaker: 4, text: '第 1 轮结束。共识方向：React，但需要确定具体版本和架构。第 2 轮请聚焦：React 18 还是 19？SSR 还是 CSR？' },
+    // Round 2
+    { speaker: 0, text: 'React 18 + Vite + CSR。19 的 RSC 太新，生产环境不建议踩坑。CSR 对 SEO 要求不高的内部系统足够。' },
+    { speaker: 2, text: '同意小六。补充：状态管理用 Zustand，比 Redux 轻量，团队学习成本低。UI 库 shadcn/ui，组件可控。' },
+    { speaker: 1, text: '产品角度确认：甲方确实是内部管理系统，CSR 够用。但需要一个 Admin 模板框架，建议用 Ant Design Pro 加速开发。' },
+    { speaker: 3, text: '安全确认：CSR + JWT 方案，配合 CORS 白名单和 CSP 头。Zustand 不涉及 XSS 风险。方案可行。' },
+    { speaker: 4, text: '第 2 轮结束。方案基本成熟：React 18 + Vite + CSR + Zustand + shadcn/ui。第 3 轮请做最终确认和风险补充。' },
+    // Round 3
+    { speaker: 0, text: '最终确认：技术方案可行，唯一风险是 React 18 的长期支持周期。建议 6 个月后评估升级到 19 的时机。' },
+    { speaker: 1, text: '确认：交付物包括技术文档 + 组件使用指南，甲方可自行维护。风险可控。' },
+    { speaker: 2, text: '确认。建议 CI/CD 用 GitHub Actions，自动化测试覆盖率 > 80%。我可以输出全套配置。' },
+    { speaker: 3, text: '安全审查通过。补充：建议每季度做一次依赖审计（npm audit），自动加入 CI 流水线。' },
+    { speaker: 4, text: '会议总结：全员共识 React 方案。技术选型、产品交付、安全保障均已确认。详细会议纪要发送飞书群。圆桌会议结束。' },
+  ];
+
+  let currentSpeech = 0;
+  let currentRound = 1;
+
+  function updateRoundBadge() {
+    document.getElementById('roundBadge').textContent = `第 ${currentRound}/3 轮`;
+  }
+
+  function speak(index) {
+    const s = speeches[index];
+    const p = participants[s.speaker];
+
+    // Clear all speaking states
+    document.querySelectorAll('.participant').forEach(el => el.classList.remove('speaking'));
+
+    // Highlight current speaker
+    document.getElementById(p.id).classList.add('speaking');
+
+    // Update speech area
+    document.getElementById('speechArea').innerHTML = `
+      <div class="speaker">${p.icon} ${p.name}（${p.role}）：</div>
+      ${s.text}
+    `;
+
+    // Update progress
+    const progress = ((index + 1) / speeches.length) * 100;
+    document.getElementById('progressFill').style.width = progress + '%';
+
+    // Update round
+    if (index === 4) currentRound = 2;
+    if (index === 9) currentRound = 3;
+    updateRoundBadge();
+  }
+
+  // Auto-play
+  speak(0);
+  let idx = 1;
+  setInterval(() => {
+    if (idx < speeches.length) {
+      speak(idx);
+      idx++;
+    } else {
+      // Reset
+      idx = 0;
+      currentRound = 1;
+      speak(0);
+    }
+  }, 4000);
+</script>
+</body>
+</html>

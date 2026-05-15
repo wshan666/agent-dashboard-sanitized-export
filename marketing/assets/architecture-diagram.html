@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>架构图 — 抖音素材</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    background: #0a0a1e;
+    color: #fff;
+    width: 1080px;
+    height: 1920px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 80px 60px;
+    gap: 30px;
+  }
+
+  h1 {
+    font-size: 48px;
+    font-weight: 900;
+    background: linear-gradient(90deg, #00ffff, #7b61ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+  }
+
+  .arch-diagram {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .layer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    padding: 10px 0;
+  }
+
+  .box {
+    border-radius: 20px;
+    padding: 24px 32px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    position: relative;
+  }
+
+  /* Client Layer */
+  .client-box {
+    background: rgba(255,97,166,0.1);
+    border: 2px solid rgba(255,97,166,0.3);
+    color: #ff61a6;
+    min-width: 160px;
+  }
+
+  /* Gateway */
+  .gateway-box {
+    background: rgba(123,97,255,0.15);
+    border: 2px solid rgba(123,97,255,0.5);
+    color: #7b61ff;
+    width: 80%;
+    font-size: 26px;
+  }
+
+  /* Agent Router */
+  .router-box {
+    background: rgba(0,255,255,0.1);
+    border: 2px solid rgba(0,255,255,0.5);
+    color: #00ffff;
+    width: 85%;
+    font-size: 26px;
+  }
+
+  /* Hosts */
+  .host-group {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 90%;
+  }
+  .host-box {
+    background: rgba(46,213,115,0.08);
+    border: 1px solid rgba(46,213,115,0.3);
+    color: #2ed573;
+    padding: 20px 24px;
+    border-radius: 16px;
+    font-size: 18px;
+    min-width: 120px;
+    text-align: center;
+  }
+  .host-box .host-name {
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .host-box .host-agents {
+    color: #888;
+    font-size: 15px;
+  }
+
+  /* Agent Layer */
+  .agent-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 90%;
+  }
+  .agent-chip {
+    background: rgba(255,215,0,0.08);
+    border: 1px solid rgba(255,215,0,0.25);
+    color: #ffd700;
+    border-radius: 30px;
+    padding: 12px 20px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Arrows */
+  .arrow-row {
+    display: flex;
+    justify-content: center;
+    padding: 5px 0;
+  }
+  .arrow-down {
+    font-size: 32px;
+    color: rgba(255,255,255,0.2);
+    animation: arrowPulse 2s ease-in-out infinite;
+  }
+  @keyframes arrowPulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 0.8; }
+  }
+
+  /* Info rows */
+  .info-row {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .info-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 24px 30px;
+    text-align: center;
+    min-width: 200px;
+  }
+  .info-card .info-value {
+    font-size: 42px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #00ffff, #7b61ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .info-card .info-label {
+    font-size: 18px;
+    color: #888;
+    margin-top: 6px;
+  }
+
+  .flow-section {
+    width: 100%;
+    text-align: center;
+    margin-top: 20px;
+  }
+  .flow-section h2 {
+    font-size: 32px;
+    color: #ccc;
+    margin-bottom: 20px;
+  }
+  .flow-steps {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+  }
+  .flow-step {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 20px 24px;
+    width: 160px;
+    text-align: center;
+  }
+  .flow-step .step-num {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(0,255,255,0.15);
+    color: #00ffff;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .flow-step .step-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .flow-step .step-desc {
+    font-size: 15px;
+    color: #888;
+    line-height: 1.4;
+  }
+
+  .footer-quote {
+    margin-top: 30px;
+    font-size: 28px;
+    color: #666;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<h1>🏗️ AI Agent Dashboard 架构</h1>
+
+<div class="info-row">
+  <div class="info-card">
+    <div class="info-value">15</div>
+    <div class="info-label">AI Agent</div>
+  </div>
+  <div class="info-card">
+    <div class="info-value">6</div>
+    <div class="info-label">NAS 节点</div>
+  </div>
+  <div class="info-card">
+    <div class="info-value">4</div>
+    <div class="info-label">Agent 类型</div>
+  </div>
+  <div class="info-card">
+    <div class="info-value">3</div>
+    <div class="info-label">API 协议</div>
+  </div>
+</div>
+
+<div class="arch-diagram">
+
+  <!-- Client Layer -->
+  <div class="layer">
+    <div class="box client-box">🟢 微信小程序</div>
+    <div class="box client-box">📱 App</div>
+    <div class="box client-box">💻 Web Dashboard</div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-down">▼</span></div>
+
+  <!-- API Layer -->
+  <div class="layer">
+    <div class="box gateway-box">
+      🔐 API Gateway — 认证 · 限流 · 路由 · SSE 实时推送
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-down">▼</span></div>
+
+  <!-- Agent Router -->
+  <div class="layer">
+    <div class="box router-box">
+      🤖 Agent Router — 任务分发 · 并发控制 · 状态缓存
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-down">▼</span></div>
+
+  <!-- SSH Connection Pool -->
+  <div class="layer">
+    <div class="box" style="background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.3);color:#ff6b35;width:75%;">
+      🔌 SSH2 连接池 — 6 台 NAS · 每台 2-3 并发连接
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-down">▼</span></div>
+
+  <!-- Host Layer -->
+  <div class="layer">
+    <div class="host-group">
+      <div class="host-box">
+        <div class="host-name">🖥️ 本机 Windows</div>
+        <div class="host-agents">Claude Code + Codex + 龙虾小弟</div>
+      </div>
+      <div class="host-box">
+        <div class="host-name">📦 syno-5922</div>
+        <div class="host-agents">小六 (OpenClaw) + Doma (Hermes)</div>
+      </div>
+      <div class="host-box">
+        <div class="host-name">📦 syno-40522</div>
+        <div class="host-agents">VBBOT + 小马 + OpenClaw-B</div>
+      </div>
+      <div class="host-box">
+        <div class="host-name">📦 syno-20022</div>
+        <div class="host-agents">Codex (DeepSeek 代理)</div>
+      </div>
+      <div class="host-box">
+        <div class="host-name">📦 syno-20032</div>
+        <div class="host-agents">Claude + Codex + OpenClaw</div>
+      </div>
+      <div class="host-box">
+        <div class="host-name">📦 syno-20042</div>
+        <div class="host-agents">备用节点</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-row"><span class="arrow-down">▼</span></div>
+
+  <!-- Agent Types -->
+  <div class="layer">
+    <div class="agent-group">
+      <div class="agent-chip">🧠 Claude Code CLI</div>
+      <div class="agent-chip">🤖 Codex CLI (OpenAI)</div>
+      <div class="agent-chip">🦞 OpenClaw</div>
+      <div class="agent-chip">🔮 Hermes</div>
+      <div class="agent-chip">🌐 DeepSeek v4-pro</div>
+      <div class="agent-chip">🐳 Docker 容器</div>
+      <div class="agent-chip">📡 API 直连</div>
+      <div class="agent-chip">🔄 Responses ↔ Chat 代理</div>
+    </div>
+  </div>
+</div>
+
+<div class="flow-section">
+  <h2>📋 工作流引擎</h2>
+  <div class="flow-steps">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <div class="step-title">触发</div>
+      <div class="step-desc">飞书消息 / API 请求 / 定时任务</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <div class="step-title">分发</div>
+      <div class="step-desc">根据任务类型分配到对应 Agent 组</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <div class="step-title">协作</div>
+      <div class="step-desc">Agent 接力 / 圆桌辩论 / 并行处理</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <div class="step-title">沉淀</div>
+      <div class="step-desc">自动复盘 + 教训写入 + 状态更新</div>
+    </div>
+    <div class="flow-step">
+      <div class="step-num">5</div>
+      <div class="step-title">回传</div>
+      <div class="step-desc">结果推送飞书 / Dashboard / API</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-quote">"一个 AI 是工具，一群 AI 是团队"</div>
+
+</body>
+</html>
