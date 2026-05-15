@@ -14,12 +14,14 @@ Read these files first:
 2. `server.js`
 3. `public/index.html`
 4. `config.example.json`
+5. `docs/AGENT_INTEGRATION.md` if the goal is to connect JVSClaw, QClaw, WorkBuddy, or any other local/remote agent.
 
 ## Mental model
 
 - `server.js` owns most backend behavior.
 - `public/index.html` owns most UI behavior.
 - agent definitions are configuration-driven.
+- local tools such as JVSClaw, QClaw, and WorkBuddy must be added to `config.local.json`; the public config intentionally does not include private machine-specific wiring.
 - host passwords are separated from public config.
 - most state is persisted to local files, not a database.
 

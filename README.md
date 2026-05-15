@@ -16,8 +16,10 @@ This repository is the public, sanitized edition. Real host credentials, chat hi
 - `public/index.html`: single-page frontend
 - `scripts/`: helper scripts for local CLI integrations and media tooling
 - `config.example.json`: public example configuration
+- `config.local.example.json`: local-only template for wiring JVSClaw, QClaw, WorkBuddy, or similar CLI agents
 - `secrets.example.json`: example secret layout
 - `docs/ARCHITECTURE.md`: system structure and request flow
+- `docs/AGENT_INTEGRATION.md`: guide for adding local, SSH, Docker, or HTTP agents
 - `docs/AI_HANDOFF.md`: quick-start context for another AI agent
 
 ## Quick start
@@ -36,6 +38,13 @@ Copy-Item config.example.json config.local.json
 Copy-Item secrets.example.json secrets.local.json
 ```
 
+If you want to wire local agents such as JVSClaw, QClaw, or WorkBuddy immediately, start from the local agent template instead:
+
+```powershell
+Copy-Item config.local.example.json config.local.json
+Copy-Item secrets.example.json secrets.local.json
+```
+
 4. Edit `config.local.json` and `secrets.local.json` for your environment.
 5. Start the dashboard:
 
@@ -44,6 +53,8 @@ npm start
 ```
 
 6. Open [http://127.0.0.1:3456](http://127.0.0.1:3456).
+
+To connect additional local agents such as JVSClaw, QClaw, or WorkBuddy, start with `docs/AGENT_INTEGRATION.md`.
 
 ## Available commands
 

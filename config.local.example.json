@@ -1,0 +1,75 @@
+{
+  "server": {
+    "port": 3456
+  },
+  "notifications": {
+    "feishuWebhook": "",
+    "feishuKeyword": ""
+  },
+  "hosts": {
+    "local-demo": {
+      "name": "Local Demo Host",
+      "type": "ssh-cli",
+      "host": "127.0.0.1",
+      "port": 22,
+      "user": "your-user",
+      "enabled": false,
+      "maxConnections": 1,
+      "agentConcurrency": 1,
+      "statusConcurrency": 1
+    }
+  },
+  "agents": {
+    "local": [
+      {
+        "id": "jvsclaw-local",
+        "name": "JVSClaw",
+        "icon": "JV",
+        "type": "cli",
+        "executable": "jvsclaw",
+        "description": "Local JVSClaw CLI agent. Adjust chatCmd to match this machine's CLI syntax.",
+        "chatCmd": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\run-cli-agent.ps1 \"{prompt_b64}\" -AgentCommand \"jvsclaw\" -InputMode Stdin",
+        "chatTimeout": 300000,
+        "actions": [
+          {
+            "label": "Check Version",
+            "cmd": "jvsclaw --version"
+          }
+        ]
+      },
+      {
+        "id": "qclaw-local",
+        "name": "QClaw",
+        "icon": "QC",
+        "type": "cli",
+        "executable": "qclaw",
+        "description": "Local QClaw CLI agent. If QClaw needs a prompt flag, use InputMode Argument and PromptFlag.",
+        "chatCmd": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\run-cli-agent.ps1 \"{prompt_b64}\" -AgentCommand \"qclaw\" -InputMode Stdin",
+        "chatTimeout": 300000,
+        "actions": [
+          {
+            "label": "Check Version",
+            "cmd": "qclaw --version"
+          }
+        ]
+      },
+      {
+        "id": "workbuddy-local",
+        "name": "WorkBuddy",
+        "icon": "WB",
+        "type": "cli",
+        "executable": "workbuddy",
+        "description": "Local WorkBuddy CLI agent. Keep secrets in environment variables or secrets.local.json, not in this file.",
+        "chatCmd": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\run-cli-agent.ps1 \"{prompt_b64}\" -AgentCommand \"workbuddy\" -InputMode Stdin",
+        "chatTimeout": 300000,
+        "actions": [
+          {
+            "label": "Check Version",
+            "cmd": "workbuddy --version"
+          }
+        ]
+      }
+    ],
+    "local-demo": []
+  }
+}
