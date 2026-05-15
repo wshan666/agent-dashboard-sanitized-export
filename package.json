@@ -1,5 +1,5 @@
 {
-  "name": "agent-dashboard",
+  "name": "agent-dashboard-sanitized-export",
   "version": "1.0.0",
   "description": "AI Agent Management Dashboard",
   "main": "server.js",

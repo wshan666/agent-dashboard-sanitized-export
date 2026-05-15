@@ -45,6 +45,14 @@ npm start
 
 6. Open [http://127.0.0.1:3456](http://127.0.0.1:3456).
 
+## Available commands
+
+```powershell
+npm install
+npm start
+npm run check
+```
+
 ## Local/private config behavior
 
 The server loads configuration in this order:
